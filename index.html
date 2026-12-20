@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2C1E18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lục Kinh Pro" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Lục Kinh Y Đạo Pro v2.0 — Chẩn Đoán Biện Chứng &amp; Tra Cứu Đông Y (Hệ Nghê Hải Hạ)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -98,6 +106,7 @@
           <button type="button" id="btn-audit-modal" class="text-xs px-3 py-1.5 rounded-lg bg-[#3A2B22] hover:bg-[#4E3A2F] border border-[#5C473A] text-[#F5E8D3] font-medium flex items-center gap-1.5">
             <span>🔍</span><span>Đối chiếu nâng cấp v2</span>
           </button>
+          <button type="button" id="btn-install-pwa" class="px-3 py-1.5 rounded-lg bg-[#9A6B16] hover:bg-[#825810] text-white text-xs font-semibold transition flex items-center gap-1.5"><span>📲</span><span>Cài App (PWA)</span></button>
           <div id="live-shichen-badge" class="hidden sm:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[#1E5B4C] text-white font-medium">
             <span>⏰</span><span id="header-clock-text">Đang tải giờ...</span>
           </div>
@@ -5140,6 +5149,51 @@ Vui lòng trình bày ngắn gọn, rõ ràng theo 5 mục:
       renderRecordsCompare();
       wireEvents();
     });
+  </script>
+  <!-- Modal hướng dẫn cài đặt PWA -->
+  <div id="pwa-install-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-[#E5DCC8] space-y-3 text-xs text-[#1E1B18]">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-title font-bold text-base text-[#9B2C2C]">📲 Cài Lục Kinh Y Đạo Pro (PWA)</h3>
+        <button type="button" id="btn-close-pwa-modal" class="px-2 py-1 rounded-lg bg-[#F4EFE4] hover:bg-[#E7DEC8] font-semibold">Đóng</button>
+      </div>
+      <div class="space-y-2 leading-relaxed">
+        <p><strong>iPhone / iPad (Safari):</strong> Bấm nút <strong>Chia sẻ (⎋)</strong> ở thanh dưới → chọn <strong>Thêm vào Màn hình chính</strong> → bấm <strong>Thêm</strong>.</p>
+        <p><strong>Android (Chrome):</strong> Bấm biểu tượng <strong>⋮</strong> góc trên phải → chọn <strong>Cài đặt ứng dụng</strong>.</p>
+        <p><strong>Máy tính (Chrome / Edge):</strong> Bấm biểu tượng <strong>Cài đặt ứng dụng</strong> trên thanh địa chỉ.</p>
+        <p class="text-[11px] text-[#5C5346]"><em>Lưu ý:</em> Nút cài đặt tự động kích hoạt khi chạy qua <code>https://</code> (Netlify Drop, Cloudflare Pages, GitHub Pages) hoặc <code>http://localhost</code>.</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    let deferredPwaPrompt = null;
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+    });
+    const btnPwa = document.getElementById('btn-install-pwa');
+    const pwaModal = document.getElementById('pwa-install-modal');
+    const btnClosePwa = document.getElementById('btn-close-pwa-modal');
+    if (btnPwa) {
+      btnPwa.addEventListener('click', async () => {
+        if (deferredPwaPrompt) {
+          deferredPwaPrompt.prompt();
+          try { await deferredPwaPrompt.userChoice; } catch (_) {}
+          deferredPwaPrompt = null;
+        } else if (pwaModal) {
+          pwaModal.classList.remove('hidden');
+        }
+      });
+    }
+    if (btnClosePwa && pwaModal) {
+      btnClosePwa.addEventListener('click', () => pwaModal.classList.add('hidden'));
+      pwaModal.addEventListener('click', (e) => { if (e.target === pwaModal) pwaModal.classList.add('hidden'); });
+    }
   </script>
 </body>
 </html>
